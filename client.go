@@ -195,11 +195,12 @@ func (c *Client) Done() <-chan struct{} { return c.done }
 
 func (c *Client) markDone() { c.once.Do(func() { close(c.done) }) }
 
-// Owned reports whether this agent owns the region.
+// Owned reports whether this agent owns the region. It is false once the
+// client is closed, since the region is no longer mapped.
 func (c *Client) Owned() bool {
 	c.mu.Lock()
 	defer c.mu.Unlock()
-	return c.owned && ld64(&c.area.cb().Owner_id) == c.opt.OwnerID
+	return c.owned && !c.closed && ld64(&c.area.cb().Owner_id) == c.opt.OwnerID
 }
 
 // claimLocked becomes the owner if the region has none, its owner released
